@@ -1,0 +1,10 @@
+{
+  "name": "REDY TAXI",
+  "short_name": "REDY TAXI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101114",
+  "theme_color": "#101114",
+  "description": "Customer car booking app for REDY TAXI",
+  "icons": []
+}

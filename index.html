@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="description" content="Book a car with REDY TAXI.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>REDY TAXI</title>
+<style>
+:root{--bg:#101114;--panel:#1b1d22;--gold:#f5bd22;--muted:#a9abb2;--white:#fff;--line:#30333a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 18px;background:linear-gradient(140deg,#202127,#101114);border-bottom:1px solid var(--line)}
+.brand{font-weight:900;font-size:25px;letter-spacing:.4px}.brand span{color:var(--gold)}.tag{color:var(--muted);font-size:12px;letter-spacing:1.6px;margin-top:4px}
+main{max-width:620px;margin:auto;padding:16px 14px 40px}.welcome{font-size:22px;font-weight:750;margin:8px 0 4px}.sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:13px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,select{width:100%;padding:14px 13px;border-radius:11px;border:1px solid #42454d;background:#111318;color:white;font-size:16px;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.locrow{display:flex;gap:8px}.locrow input{flex:1;min-width:0}.smallbtn{border:1px solid var(--gold);color:var(--gold);background:transparent;border-radius:10px;padding:0 11px;font-weight:650}
+.vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+.vehicle{border:1px solid #41444c;background:#13151a;color:white;border-radius:12px;padding:12px 7px;text-align:center;cursor:pointer}
+.vehicle.active{border:2px solid var(--gold);background:#302713}.vehicle .emoji{font-size:25px}.vehicle b{display:block;margin:4px 0}.vehicle small{color:var(--muted)}
+button.primary{width:100%;border:0;border-radius:12px;background:var(--gold);color:#17130a;font-size:17px;font-weight:850;padding:16px;margin-top:15px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.fare{display:flex;justify-content:space-between;align-items:center;margin-top:15px}.fare strong{font-size:26px;color:var(--gold)}
+.notice{display:none;padding:13px;border-radius:12px;background:#26351f;color:#d8f6c9;margin-top:12px;font-size:14px;line-height:1.5}
+footer{text-align:center;color:#777b84;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header><div class="brand">REDY <span>TAXI</span></div><div class="tag">YOUR RIDE • YOUR WAY</div></header>
+<main>
+  <div class="welcome">Where would you like to go?</div>
+  <div class="sub">Book a car ride. Enter your pickup and destination.</div>
+  <section class="card">
+    <label for="name">Your name</label><input id="name" placeholder="Enter your name" autocomplete="name">
+    <label for="phone">Mobile number</label><input id="phone" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10">
+    <label for="pickup">Pickup location</label>
+    <div class="locrow"><input id="pickup" placeholder="Enter pickup point"><button class="smallbtn" id="locate" type="button">Use GPS</button></div>
+    <label for="drop">Drop location</label><input id="drop" placeholder="Where should we take you?">
+    <div class="fare"><span>Vehicle type</span><strong>🚘 Car</strong></div>
+    <button class="primary" id="book">REQUEST A TAXI</button>
+    <div class="notice" id="notice"></div>
+    <p class="note">Demo only: no live driver dispatch is connected yet. Please call 8778535054 to confirm the fare and availability.</p>
+  </section>
+  <section class="card">
+    <b>Need help?</b>
+    <p class="note">Call REDY TAXI for availability and fare: <a href="tel:8778535054" style="color:#f5bd22">8778535054</a>.</p>
+  </section>
+</main>
+<footer>© REDY TAXI</footer>
+<script>
+let selected={type:"Car",fare:null};
+document.getElementById("locate").addEventListener("click",()=>{
+ const p=document.getElementById("pickup");
+ if(!navigator.geolocation){alert("GPS is not available in this browser.");return;}
+ p.placeholder="Finding your location…";
+ navigator.geolocation.getCurrentPosition(pos=>{
+   p.value=`GPS location: ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+ },()=>{p.placeholder="Please enter pickup location";alert("Could not get location. Please type your pickup point.");},{enableHighAccuracy:true,timeout:12000});
+});
+document.getElementById("book").addEventListener("click",()=>{
+ const name=document.getElementById("name").value.trim(), phone=document.getElementById("phone").value.trim(),
+ pickup=document.getElementById("pickup").value.trim(), drop=document.getElementById("drop").value.trim();
+ const notice=document.getElementById("notice");
+ if(!name||!/^[6-9]\d{9}$/.test(phone)||!pickup||!drop){alert("Please enter your name, valid 10-digit Indian mobile number, pickup and drop.");return;}
+ const booking={id:"RD"+Date.now(),name,phone,pickup,drop,vehicle:selected.type,status:"Demo request only",createdAt:new Date().toISOString()};
+ const all=JSON.parse(localStorage.getItem("redyTaxiDemoBookings")||"[]");all.unshift(booking);localStorage.setItem("redyTaxiDemoBookings",JSON.stringify(all));
+ notice.style.display="block";notice.innerHTML="<b>Demo request saved on this phone.</b><br>Reference: "+booking.id+"<br>This demo request is saved only on this phone. It has NOT been sent to a driver. Call 8778535054 to confirm your ride.";
+});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script>
+</body></html>
